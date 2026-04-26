@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVAIOT.CN - AI物联网创新平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            /* 深色霓虹背景 */
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2a 50%, #0a1a2a 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 粒子动效背景 */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(100, 150, 255, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+        
+        /* 连接线效果 */
+        .connection-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(100, 150, 255, 0.3), transparent);
+            transform-origin: left center;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            background: rgba(10, 10, 26, 0.92);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(100, 150, 255, 0.15);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 30px rgba(100, 150, 255, 0.1);
+        }
+        
+        .nav-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(100, 150, 255, 0.4);
+            letter-spacing: 2px;
+        }
+        
+        .nav-links a {
+            margin-left: 2rem;
+            text-decoration: none;
+            color: #e0e8ff;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #6496ff, #96c8ff);
+            transition: width 0.3s;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-links a:hover {
+            color: #96c8ff;
+            text-shadow: 0 0 10px rgba(100, 150, 255, 0.5);
+        }
+        
+        /* 头部展示区 */
+        .hero {
+            padding: 9rem 5% 5rem;
+            text-align: center;
+            color: white;
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .domain-name {
+            font-size: 5.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 50%, #c8e8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(100, 150, 255, 0.4);
+            animation: fadeInUp 1s ease, neonPulse 3s ease-in-out infinite;
+            letter-spacing: 4px;
+        }
+        
+        @keyframes neonPulse {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(100, 150, 255, 0.4)); }
+            50% { filter: drop-shadow(0 0 35px rgba(100, 150, 255, 0.7)); }
+        }
+        
+        .domain-tagline {
+            font-size: 1.6rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            color: #c8e8ff;
+            animation: fadeInUp 1.2s ease;
+            letter-spacing: 1px;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 1.3rem 3.5rem;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 100%);
+            color: #0a0a1a;
+            text-decoration: none;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px rgba(100, 150, 255, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 1.4s ease, buttonGlow 2s ease-in-out infinite;
+            border: 2px solid rgba(150, 200, 255, 0.3);
+        }
+        
+        @keyframes buttonGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(100, 150, 255, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 50px rgba(100, 150, 255, 0.7), inset 0 0 30px rgba(255, 255, 255, 0.3); }
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 50px rgba(100, 150, 255, 0.7), inset 0 0 30px rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 通用模块样式 */
+        .section {
+            padding: 5rem 5%;
+            max-width: 1800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 3.2rem;
+            margin-bottom: 3.5rem;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(100, 150, 255, 0.3);
+            letter-spacing: 2px;
+        }
+        
+        /* 单排宽屏网格布局 */
+        .meanings-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2.5rem;
+            width: 100%;
+        }
+        
+        .meaning-card {
+            background: rgba(10, 20, 40, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            padding: 3rem;
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .meaning-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(100, 150, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        
+        .meaning-card:hover::before {
+            opacity: 1;
+        }
+        
+        .meaning-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(100, 150, 255, 0.6);
+            box-shadow: 0 15px 40px rgba(100, 150, 255, 0.25), inset 0 0 30px rgba(100, 150, 255, 0.1);
+        }
+        
+        .meaning-icon {
+            font-size: 4rem;
+            margin-bottom: 1.2rem;
+            filter: drop-shadow(0 0 15px rgba(100, 150, 255, 0.5));
+        }
+        
+        .meaning-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .meaning-desc {
+            color: #c8e8ff;
+            line-height: 1.9;
+            font-size: 1.05rem;
+            opacity: 0.9;
+        }
+        
+        /* 应用场景区 */
+        .scenarios {
+            background: rgba(100, 150, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 150, 255, 0.12);
+            border-radius: 25px;
+            padding: 3.5rem;
+            margin: 2rem auto;
+            max-width: 1700px;
+            box-shadow: 0 10px 50px rgba(100, 150, 255, 0.08);
+        }
+        
+        .scenario-list {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2.5rem;
+            width: 100%;
+        }
+        
+        .scenario-item {
+            background: rgba(10, 20, 40, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            padding: 2.5rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scenario-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #6496ff, #96c8ff, #c8e8ff);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+        
+        .scenario-item:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .scenario-item:hover {
+            transform: translateY(-8px) scale(1.03);
+            border-color: rgba(100, 150, 255, 0.6);
+            box-shadow: 0 12px 35px rgba(100, 150, 255, 0.25);
+        }
+        
+        .scenario-icon {
+            font-size: 3.2rem;
+            margin-bottom: 1.2rem;
+            filter: drop-shadow(0 0 12px rgba(100, 150, 255, 0.4));
+        }
+        
+        .scenario-name {
+            font-weight: bold;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.6rem;
+            font-size: 1.25rem;
+        }
+        
+        .scenario-item p {
+            color: #c8e8ff;
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+        
+        /* 价值优势区 */
+        .advantages {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2.5rem;
+            margin-top: 2.5rem;
+            width: 100%;
+        }
+        
+        .advantage-item {
+            text-align: center;
+            background: rgba(10, 20, 40, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            padding: 3rem;
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .advantage-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #6496ff, #96c8ff, #c8e8ff);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+        
+        .advantage-item:hover::after {
+            transform: scaleX(1);
+        }
+        
+        .advantage-item:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(100, 150, 255, 0.6);
+            box-shadow: 0 15px 40px rgba(100, 150, 255, 0.25);
+        }
+        
+        .advantage-number {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.2rem;
+            filter: drop-shadow(0 0 20px rgba(100, 150, 255, 0.4));
+        }
+        
+        .advantage-text {
+            font-weight: bold;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.3rem;
+            margin-bottom: 0.6rem;
+        }
+        
+        .advantage-item p {
+            color: #c8e8ff;
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+        
+        /* 联系我们区 */
+        .contact {
+            background: rgba(10, 20, 40, 0.7);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(100, 150, 255, 0.25);
+            padding: 5rem;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 15px 60px rgba(100, 150, 255, 0.15), inset 0 0 50px rgba(100, 150, 255, 0.05);
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .contact::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(100, 150, 255, 0.08) 0%, transparent 60%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .contact .section-title {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .contact p {
+            font-size: 1.25rem;
+            color: #c8e8ff;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .contact-info {
+            margin: 2.5rem 0;
+            display: flex;
+            justify-content: space-around;
+            max-width: 900px;
+            margin: 2.5rem auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .contact-item {
+            font-size: 1.35rem;
+            color: #c8e8ff;
+            padding: 1rem 2rem;
+            background: rgba(10, 20, 40, 0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(100, 150, 255, 0.15);
+        }
+        
+        .contact-label {
+            font-weight: bold;
+            background: linear-gradient(135deg, #6496ff 0%, #96c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 3rem;
+            color: #c8e8ff;
+            opacity: 0.65;
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid rgba(100, 150, 255, 0.1);
+            margin-top: 3rem;
+        }
+        
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 响应式适配 */
+        @media (max-width: 1200px) {
+            .meanings-grid, .scenario-list, .advantages {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .meanings-grid, .scenario-list, .advantages {
+                grid-template-columns: 1fr;
+            }
+            
+            .domain-name {
+                font-size: 3.5rem;
+                letter-spacing: 2px;
+            }
+            
+            .domain-tagline {
+                font-size: 1.2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+            }
+            
+            .contact {
+                padding: 3rem 2rem;
+            }
+            
+            .contact-info {
+                flex-direction: column;
+                gap: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景容器 -->
+    <div id="particles"></div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo">NOVAIOT.CN</div>
+            <div class="nav-links">
+                <a href="#meanings">含义解读</a>
+                <a href="#scenarios">应用场景</a>
+                <a href="#advantages">价值优势</a>
+                <a href="#contact">联系我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 头部展示区 -->
+    <section class="hero">
+        <div class="domain-name">NOVAIOT.CN</div>
+        <div class="domain-tagline">AI物联网创新平台 · 智能设备互联 · 边缘计算引擎 · 工业物联网中枢</div>
+        <a href="#contact" class="cta-button">立即咨询</a>
+    </section>
+
+    <!-- 含义解释区 -->
+    <section class="section" id="meanings">
+        <h2 class="section-title">NOVA 多重专业释义</h2>
+        <div class="meanings-grid">
+            <div class="meaning-card">
+                <div class="meaning-icon">🌟</div>
+                <div class="meaning-title">Novel AI IoT</div>
+                <div class="meaning-desc">新型AI物联网平台，融合人工智能与物联网技术，打造智能化万物互联生态</div>
+            </div>
+            <div class="meaning-card">
+                <div class="meaning-icon">🚀</div>
+                <div class="meaning-title">Next Generation</div>
+                <div class="meaning-desc">下一代物联网架构，基于AI驱动的智能化设备管理与数据分析平台</div>
+            </div>
+            <div class="meaning-card">
+                <div class="meaning-icon">⚡</div>
+                <div class="meaning-title">Network Optimization</div>
+                <div class="meaning-desc">AI网络优化系统，智能调度物联网设备资源，提升连接效率与稳定性</div>
+            </div>
+            <div class="meaning-card">
+                <div class="meaning-icon">🔮</div>
+                <div class="meaning-title">Nova Intelligence</div>
+                <div class="meaning-desc">新星智能中枢，为物联网设备提供边缘AI推理与云端协同计算能力</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 应用场景区 -->
+    <section class="section" id="scenarios">
+        <h2 class="section-title">核心应用场景</h2>
+        <div class="scenarios">
+            <div class="scenario-list">
+                <div class="scenario-item">
+                    <div class="scenario-icon">🏭</div>
+                    <div class="scenario-name">工业物联网</div>
+                    <p>智能制造、设备预测性维护、生产监控</p>
+                </div>
+                <div class="scenario-item">
+                    <div class="scenario-icon">🏠</div>
+                    <div class="scenario-name">智能家居</div>
+                    <p>家庭设备联动、场景自动化、能源管理</p>
+                </div>
+                <div class="scenario-item">
+                    <div class="scenario-icon">🏙️</div>
+                    <div class="scenario-name">智慧城市</div>
+                    <p>交通管理、环境监测、公共安全</p>
+                </div>
+                <div class="scenario-item">
+                    <div class="scenario-icon">🏥</div>
+                    <div class="scenario-name">智慧医疗</div>
+                    <p>远程监护、医疗设备管理、健康数据分析</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 价值优势区 -->
+    <section class="section" id="advantages">
+        <h2 class="section-title">域名核心价值</h2>
+        <div class="advantages">
+            <div class="advantage-item">
+                <div class="advantage-number">9</div>
+                <div class="advantage-text">字符长度</div>
+                <p>简洁易记，品牌识别度高</p>
+            </div>
+            <div class="advantage-item">
+                <div class="advantage-number">4</div>
+                <div class="advantage-text">专业释义</div>
+                <p>覆盖创新/下一代/优化/智能四大场景</p>
+            </div>
+            <div class="advantage-item">
+                <div class="advantage-number">万亿级</div>
+                <div class="advantage-text">市场规模</div>
+                <p>AI+IoT是产业互联网核心赛道</p>
+            </div>
+            <div class="advantage-item">
+                <div class="advantage-number">.CN</div>
+                <div class="advantage-text">顶级后缀</div>
+                <p>国内认可度高，权威性强</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们区 -->
+    <section class="section" id="contact">
+        <div class="contact">
+            <h2 class="section-title">联系我们</h2>
+            <p>如果您对这个优质AI物联网域名感兴趣，欢迎随时联系</p>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <span class="contact-label">邮箱：</span>
+                    <span>ai@altoai.cn</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-label">微信：</span>
+                    <span>altoai</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-label">QQ：</span>
+                    <span>31391890</span>
+                </div>
+            </div>
+            <a href="mailto:ai@altoai.cn" class="cta-button">发送邮件咨询</a>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>© 2026 <a target="_blank" href="http://altoai.cn/blog" style="text-decoration: none">
+<font color="#c8e8ff">ALTOAI.CN</font></a> 版权所有 | AI物联网创新平台域名</p>
+        <p style="margin-top: 1rem; font-size: 0.9rem;">本页面仅用于域名展示，不构成任何商业承诺</p>
+    </footer>
+
+    <script>
+        // 粒子动效
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(10, 10, 26, 0.96)';
+                navbar.style.borderBottom = '1px solid rgba(100, 150, 255, 0.25)';
+                navbar.style.boxShadow = '0 2px 40px rgba(100, 150, 255, 0.15)';
+            } else {
+                navbar.style.background = 'rgba(10, 10, 26, 0.92)';
+                navbar.style.borderBottom = '1px solid rgba(100, 150, 255, 0.15)';
+                navbar.style.boxShadow = '0 2px 30px rgba(100, 150, 255, 0.1)';
+            }
+        });
+    </script>
+</body></body><body oncontextmenu="return false" onselectstart="return false" ondragstart="return false" onbeforecopy="return false" oncopy=document.selection.empty() onselect=document.selection.empty()>
+</html>
